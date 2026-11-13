@@ -27,7 +27,7 @@
         treesit-auto
         apheleia
         vertico
-	      company-math
+        company-math
       ]
       ++ (with pkgs; [
         # 其他工具

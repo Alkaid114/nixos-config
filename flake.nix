@@ -20,6 +20,11 @@
     };
 
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

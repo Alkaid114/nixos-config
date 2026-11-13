@@ -1,5 +1,14 @@
-{ lib, pkgs, ... }:
 {
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
+{
+  imports = [
+    inputs.bootvine.nixosModules.default
+  ];
+  services.bootvine.enable = true;
   fileSystems."/boot".options = lib.mkForce [ "umask=0077" ];
 
   boot = {
