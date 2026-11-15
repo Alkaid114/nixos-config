@@ -1,0 +1,206 @@
+// Regenerate with `make script` (amber build scripts/ops.ab scripts/ops.sh).
+
+import { env_var_get, env_var_test, printf, input_confirm } from "std/env"
+import { file_exists } from "std/fs"
+
+// helpers
+
+fun getenv(name: Text, fallback: Text): Text {
+    if env_var_test(name) {
+        const value = trust env_var_get(name)
+        if len(value) > 0 {
+            return value
+        }
+    }
+    return fallback
+}
+
+fun arg_or(index: Int, fallback: Text, all_args: [Text]): Text {
+    if index < len(all_args) {
+        return all_args[index]
+    }
+    return fallback
+}
+
+fun err(message: Text) {
+    trust $ printf "\x1b[31mERROR: %s\x1b[0m\n" "{message}" >&2 $
+}
+
+fun die(message: Text) {
+    err(message)
+    exit(1)
+}
+
+fun mounted(mnt: Text): Bool {
+    trust $ findmnt "{mnt}" > /dev/null 2>&1 $
+    return status() == 0
+}
+
+// mount & hardware checks
+
+fun target_root(mnt: Text) {
+    if not mounted(mnt) {
+        die("{mnt} is not a mount point. Mount your root partition to {mnt} first.")
+    }
+    const fstype = trust $ findmnt -o FSTYPE -n "{mnt}" $
+    if fstype == "tmpfs" {
+        die("{mnt} is tmpfs (livecd root), not your target root. Mount your root partition first.")
+    }
+}
+
+fun confirm_mounts(mnt: Text): Null? {
+    target_root(mnt)
+
+    printf("\nMounts under %s:\n", [mnt])
+    $ findmnt -R "{mnt}" $?
+
+    const disks = trust $ findmnt -R "{mnt}" -o SOURCE -n | sort -u | xargs -r lsblk -ndo PKNAME 2>/dev/null | sort -u $
+    if len(disks) > 0 {
+        printf("\nDisk info for mounted devices:\n", [])
+        $ sudo lsblk -o NAME,MODEL,SIZE,TYPE,FSTYPE,MOUNTPOINT {disks} $?
+    }
+
+    printf("\n", [])
+    if not input_confirm("Confirm mounts are correct and continue?", false) {
+        printf("Aborted.\n", [])
+        exit(1)
+    }
+}
+
+fun check_hardware(mnt: Text, host: Text, repo_root: Text) {
+    target_root(mnt)
+    if not file_exists("{repo_root}/hosts/{host}/.hardware-generated") {
+        die("Run 'gen-hardware' first to generate hardware configuration for this host.")
+    }
+}
+
+// commands
+
+fun copy_flake(repo_root: Text, mnt: Text): Null? {
+    $ sudo mkdir -p "{mnt}/etc/nixos" $?
+    $ sudo rsync -a --delete --exclude=.git --exclude=result --exclude=.direnv --exclude=.hardware-generated "{repo_root}/" "{mnt}/etc/nixos/" $?
+}
+
+fun gen_hardware(mnt: Text, host: Text, repo_root: Text): Null? {
+    confirm_mounts(mnt)?
+    $ rm -f "{repo_root}/hosts/{host}/.hardware-generated" $?
+    $ sudo nixos-generate-config --root "{mnt}" $?
+    $ sudo cat "{mnt}/etc/nixos/hardware-configuration.nix" > "{repo_root}/hosts/{host}/hardware-configuration.nix" $?
+    $ touch "{repo_root}/hosts/{host}/.hardware-generated" $?
+}
+
+fun install(mnt: Text, host: Text, repo_root: Text): Null? {
+    check_hardware(mnt, host, repo_root)
+    confirm_mounts(mnt)?
+    copy_flake(repo_root, mnt)?
+    if not file_exists("{mnt}/etc/nixos/flake.nix") {
+        die("flake.nix not found at {mnt}/etc/nixos/. copy-flake may have failed.")
+    }
+    $ sudo nixos-install --root "{mnt}" --flake "{mnt}/etc/nixos#{host}" $?
+}
+
+// usage
+
+fun usage_section(title: Text) {
+    printf("\n\x1b[1m%s\x1b[0m\n", [title])
+}
+
+fun usage_entry(name: Text, desc: Text) {
+    printf("  \x1b[36m%-14s\x1b[0m %s\n", [name, desc])
+}
+
+fun usage(self: Text, host: Text, user: Text, mnt: Text) {
+    printf("Usage: %s <command> [args]\n", [self])
+
+    usage_section("NixOS")
+    usage_entry("switch", "rebuild & switch to new generation")
+    usage_entry("test", "build but don't switch (activates in memory)")
+    usage_entry("boot", "rebuild & set as boot default")
+
+    usage_section("Home Manager")
+    usage_entry("switch-hm", "rebuild home-manager")
+    usage_entry("test-hm", "build & activate for current session only")
+    usage_entry("build-hm", "build without activating")
+
+    usage_section("Flake Management")
+    usage_entry("update", "update all flake inputs")
+    usage_entry("update-input", "update a specific input (usage: " + self + " update-input <name>)")
+    usage_entry("format", "format all .nix files")
+    usage_entry("check", "evaluate flake & check for errors")
+    usage_entry("show", "show flake outputs")
+
+    usage_section("Store Maintenance")
+    usage_entry("gc", "garbage collect old generations")
+    usage_entry("optimise", "deduplicate nix store")
+
+    usage_section("LiveCD Deployment")
+    usage_entry("copy-flake", "copy flake to target (exclude .git, result, .direnv)")
+    usage_entry("gen-hardware", "generate hardware-config & write into this flake")
+    usage_entry("check-hardware", "verify mounts and hardware-config presence")
+    usage_entry("confirm-mounts", "verify mounts and confirm before continuing")
+    usage_entry("install", "check, confirm, copy, then install (run after gen-hardware)")
+
+    usage_section("Utility")
+    usage_entry("help", "show this help")
+
+    printf("\nEnvironment variables: FLAKE (default: .), HOST (default: %s),\nUSER (default: %s), MNT (default: %s)\n", [host, user, mnt])
+}
+
+main(args) {
+    const flake = getenv("FLAKE", ".")
+    const host = getenv("HOST", "asus-tx5pro")
+    const user = getenv("USER", "alkaid")
+    const mnt = getenv("MNT", "/mnt")
+    const cmd = arg_or(1, "", args)
+    const self = trust $ basename "{args[0]}" $
+    const script_dir = trust $ dirname "{args[0]}" $
+    trust cd("{script_dir}/..")
+    const repo_root = pwd()
+
+    if {
+        cmd == "" {
+            usage(self, host, user, mnt)
+            exit(1)
+        }
+        cmd == "help" or cmd == "-h" or cmd == "--help": usage(self, host, user, mnt)
+
+        cmd == "switch": $ sudo nixos-rebuild switch --flake "{flake}#{host}" $?
+        cmd == "test": $ sudo nixos-rebuild test --flake "{flake}#{host}" $?
+        cmd == "boot": $ sudo nixos-rebuild boot --flake "{flake}#{host}" $?
+
+        cmd == "switch-hm": $ home-manager switch --flake "{flake}#{user}" $?
+        cmd == "test-hm": $ home-manager test --flake "{flake}#{user}" $?
+        cmd == "build-hm": $ home-manager build --flake "{flake}#{user}" $?
+
+        cmd == "update": $ nix flake update --flake "{flake}" $?
+        cmd == "update-input" {
+            const input = arg_or(2, "", args)
+            if input == "" {
+                die("update-input requires a name argument (usage: {self} update-input <name>)")
+            }
+            $ nix flake update --flake "{flake}" --update-input "{input}" $?
+        }
+        cmd == "format": $ nix fmt "{flake}" $?
+        cmd == "check": $ nix flake check "{flake}" $?
+        cmd == "show": $ nix flake show "{flake}" $?
+
+        cmd == "gc" {
+            $ sudo nix-collect-garbage -d $?
+            $ nix-collect-garbage -d $?
+        }
+        cmd == "optimise": $ nix store optimise $?
+
+        cmd == "copy-flake": copy_flake(repo_root, mnt)?
+        cmd == "gen-hardware": gen_hardware(mnt, host, repo_root)?
+        cmd == "check-hardware": check_hardware(mnt, host, repo_root)
+        cmd == "confirm-mounts": confirm_mounts(mnt)?
+        cmd == "install": install(mnt, host, repo_root)?
+
+        else {
+            err("unknown command: {cmd}")
+            printf("\n", [])
+            usage(self, host, user, mnt)
+            exit(1)
+        }
+    }
+}
