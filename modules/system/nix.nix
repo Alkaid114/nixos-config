@@ -6,6 +6,7 @@
   ...
 }:
 {
+  nixpkgs.config = import ../../lib/nixpkgs.nix;
   nix.registry.nixpkgs.flake = inputs.nixpkgs;
   nix.package = pkgs.nixVersions.latest;
   nix.settings = {

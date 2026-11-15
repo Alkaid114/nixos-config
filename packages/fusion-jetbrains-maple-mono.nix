@@ -33,7 +33,7 @@ stdenv.mkDerivation (finalAttrs: {
   meta = {
     description = "JetBrains Mono fused with Maple Mono for perfect CJK support";
     homepage = "https://github.com/SpaceTimee/Fusion-JetBrainsMapleMono";
-    license = lib.licenses.ofl11;
+    license = lib.licenses.ofl;
     platforms = lib.platforms.all;
   };
 })
