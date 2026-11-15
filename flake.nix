@@ -97,6 +97,10 @@
               path = ./templates/c-with-clangd;
               description = "GCC C/C++ development environment with Clangd";
             };
+            cuda-dev = {
+              path = ./templates/cuda-dev;
+              description = "CUDA development environment";
+            };
           };
         };
       perSystem =
