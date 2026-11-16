@@ -1,0 +1,65 @@
+# 初始配置，之后由用户和doona接管
+# 此处改动只在目标文件不存在时生效
+global {
+    wan_interface: auto
+    data_dir: '/var/lib/honk'
+    log_level: info
+    dial_mode: domain
+    auto_config_kernel_parameter: true
+    bootstrap_resolver: '223.5.5.5:53'
+    tcp_check_url: 'https://www.gstatic.com/generate_204'
+    tcp_check_http_method: HEAD
+    udp_check_dns: 223.5.5.5:53, 223.5.5.5
+    check_interval: 30s
+    check_tolerance: 30ms
+    store_subscribe: true
+}
+
+dns {
+    upstream {
+        alidns: 'udp://223.5.5.5:53'
+    }
+    routing {
+        request {
+            fallback: alidns
+        }
+        response {
+            fallback: accept
+        }
+    }
+}
+
+routing {
+    pname(NetworkManager) -> direct
+    dip(geoip:private) -> direct
+    dip(geoip:cn) -> direct
+    domain(geosite:cn) -> direct
+    # 加好订阅和分组后改成 fallback: proxy
+    fallback: direct
+}
+
+# 订阅与分组模板。在doona的节点页粘贴订阅链接后，按需启用：
+#
+# subscription {
+#     sub: 'https://example.com/sub' {
+#         ua: 'honk/1.0'
+#         interval: 86400s
+#     }
+# }
+#
+# group {
+#     proxy {
+#         filter: subtag(sub)
+#         policy: score
+#     }
+# }
+
+experimental {
+    native_api {
+        enabled: true
+        listen: '127.0.0.1:9527'
+        password_auth: true
+        config_write: true
+        ui: 'embedded'
+    }
+}

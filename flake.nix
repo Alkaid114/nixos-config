@@ -108,6 +108,7 @@
         {
           formatter = pkgs.nixfmt-tree;
           packages = {
+            honk = pkgs.callPackage ./packages/honk.nix { };
             ttf-ms-win11-auto = pkgs.callPackage ./packages/ttf-ms-win11-auto.nix { };
             ttf-ms-win11-auto-zh_cn = pkgs.callPackage ./packages/ttf-ms-win11-auto-zh_cn.nix { };
             ttf-ms-win11-fod-auto-hans = pkgs.callPackage ./packages/ttf-ms-win11-fod-auto-hans.nix { };
