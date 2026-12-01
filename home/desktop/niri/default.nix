@@ -32,8 +32,10 @@ let
   '';
 in
 {
-  # services.polkit-gnome.enable = true;
-  services.hyprpolkitagent.enable = true;
+  services.polkit-gnome.enable = true;
+  # hyprpolkitagent 0.2.0 crashes in aquamarine's swapchain when niri reports
+  # fractional scale (1.5).
+  # services.hyprpolkitagent.enable = true;
   services.gnome-keyring.enable = true;
   home.packages = with pkgs; [
     matugen
