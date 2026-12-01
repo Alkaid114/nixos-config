@@ -48,7 +48,6 @@
         pango
         gdk-pixbuf
         gtk3
-        gtk2
         wayland
         libxkbcommon
         libGL
