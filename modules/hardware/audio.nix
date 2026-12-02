@@ -23,7 +23,7 @@ in
           enable = true;
           support32Bit = true;
         };
-        jack.enable = true;
+        # jack.enable = true; deprecated, use `pw-jack <command>` instead
         pulse.enable = true;
         wireplumber.enable = true;
       };
