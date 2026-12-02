@@ -22,9 +22,7 @@
     ffmpeg-full
     tealdeer
     ripgrep
-    nvtopPackages.amd
-    nvtopPackages.nvidia
-    nvtopPackages.intel
+    nvtop
     kdePackages.partitionmanager
     kdePackages.filelight
   ];
