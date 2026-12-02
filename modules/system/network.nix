@@ -7,7 +7,6 @@
         "interface-name:Meta"
         "interface-name:Mihomo"
         "interface-name:FlClash"
-        "interface-name:dae0"
       ];
       insertNameservers = [
         "223.5.5.5"
@@ -29,7 +28,6 @@
           "Meta"
           "Mihomo"
           "FlClash"
-          "dae0"
         ];
       };
     };
