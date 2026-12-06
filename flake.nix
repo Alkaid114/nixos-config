@@ -55,18 +55,6 @@
                 genRev
               ];
             };
-            iso = inputs.nixpkgs.lib.nixosSystem {
-              specialArgs = {
-                inherit inputs;
-                username = "nixos";
-              };
-              modules = [
-                "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-graphical-gnome.nix"
-                "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/channel.nix"
-                ./modules/desktop/proxy.nix
-                ./hosts/iso
-              ];
-            };
           };
 
           homeConfigurations = {
