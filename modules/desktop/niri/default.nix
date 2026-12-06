@@ -10,6 +10,7 @@ let
   niriPackage = pkgs.niri.overrideAttrs (oldAttrs: {
     patches = (oldAttrs.patches or [ ]) ++ [
       ../../../patches/niri-shm-2604.patch
+      ../../../patches/niri-service-channel.patch
     ];
     postInstall =
       (oldAttrs.postInstall or "")
