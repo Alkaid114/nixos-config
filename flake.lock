@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "agenix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795823210,
+        "narHash": "sha256-yPlK2RCDORlzdflKxIudPZ1fspEGTvHxrdUl54R1mOk=",
+        "owner": "ryantm",
+        "repo": "agenix",
+        "rev": "60b6a60f2503f93d131b74c2f7f8600dc6ffbb28",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ryantm",
+        "repo": "agenix",
+        "type": "github"
+      }
+    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -367,6 +387,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-cronet": {
+      "locked": {
+        "lastModified": 1790605008,
+        "narHash": "sha256-mbMHR2jOFEHpBDtAPKdbFdPsz5T3m/9gANJDWhBcuPY=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "e71f1aa922d90b3f5b01a68c00f685711e307412",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "master",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-lib": {
       "locked": {
         "lastModified": 1793504054,
@@ -393,6 +429,22 @@
       "original": {
         "type": "tarball",
         "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+      }
+    },
+    "nixpkgs_3": {
+      "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
       }
     },
     "nur": {
@@ -422,11 +474,13 @@
     },
     "root": {
       "inputs": {
+        "agenix": "agenix",
         "bootvine": "bootvine",
         "flake-parts": "flake-parts_2",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
         "nixpkgs": "nixpkgs_2",
+        "sfd-nix": "sfd-nix",
         "stylix": "stylix",
         "zen-browser": "zen-browser"
       }
@@ -449,6 +503,25 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "sfd-nix": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3",
+        "nixpkgs-cronet": "nixpkgs-cronet"
+      },
+      "locked": {
+        "lastModified": 1796061234,
+        "narHash": "sha256-5NyN8k/3LLzanoGKo7JrtgtvWO1IHIVH9RnC0nazoT8=",
+        "owner": "asnk-dev",
+        "repo": "sfd-nix",
+        "rev": "046eaaa5efb242d11479fe86ed8e7f5eae264fc8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "asnk-dev",
+        "repo": "sfd-nix",
         "type": "github"
       }
     },

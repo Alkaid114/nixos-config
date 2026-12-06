@@ -21,6 +21,13 @@
 
     llm-agents.url = "github:numtide/llm-agents.nix";
 
+    sfd-nix.url = "github:asnk-dev/sfd-nix";
+
+    agenix = {
+      url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     bootvine = {
       url = "git+https://codeberg.org/wvhulle/bootvine";
       inputs.nixpkgs.follows = "nixpkgs";
