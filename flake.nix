@@ -96,6 +96,10 @@
               path = ./templates/cuda-dev;
               description = "CUDA development environment";
             };
+            rust-dev = {
+              path = ./templates/rust;
+              description = "Rust development environment";
+            };
           };
         };
       perSystem =
