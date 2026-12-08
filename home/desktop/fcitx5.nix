@@ -1,25 +1,16 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 let
-  rime-ice-src = pkgs.fetchFromGitHub {
-    owner = "iDvel";
-    repo = "rime-ice";
-    rev = "5bc4d3057a1953c3d273fb3408ac4e13f2f593b6";
-    sha256 = "sha256-GyiOlTr1Nw2ANTE7/fdyrPQkvRFWOyal3oAcDvsqF5A=";
+  rime-wanxiang-zrm = pkgs.fetchzip {
+    url = "https://github.com/amzxyz/rime-wanxiang/releases/download/v18.2.3/rime-wanxiang-zrm-fuzhu.zip";
+    sha256 = "sha256-y5Op7hi3WjXNKO86nXgguwr8Hv43eGvAQEI+jmHF+Uw=";
+    stripRoot = false;
   };
 in
 {
   home.file.".local/share/fcitx5/rime" = {
-    source = rime-ice-src;
+    source = rime-wanxiang-zrm;
     recursive = true;
   };
-
-  home.file.".local/share/fcitx5/rime/default.custom.yaml".text = ''
-    patch:
-      schema_list:
-        - schema: double_pinyin
-      
-      menu/page_size: 7
-  '';
 
   i18n.inputMethod = {
     type = "fcitx5";
