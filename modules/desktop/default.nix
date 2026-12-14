@@ -6,7 +6,7 @@
     ./browser.nix
     ./niri
     ./dm.nix
-    ./sing-box
+    ./proxy.nix
     ./shell.nix
     ./fonts.nix
     ./stylix.nix
