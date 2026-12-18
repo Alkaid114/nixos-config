@@ -9,6 +9,11 @@
     };
     flake-parts.url = "github:hercules-ci/flake-parts";
 
+    nur = {
+      url = "github:nix-community/NUR";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
