@@ -25,6 +25,8 @@
       url = "git+https://codeberg.org/wvhulle/bootvine";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    linuxqq-wayland-fix.url = "github:SHORiN-KiWATA/linuxqq-wayland-fix";
   };
 
   outputs =
