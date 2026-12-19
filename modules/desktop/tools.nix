@@ -6,7 +6,7 @@
     curl
     zip
     xz
-    p7zip
+    _7zz-rar
     unzip
     lm_sensors
     fastfetch
