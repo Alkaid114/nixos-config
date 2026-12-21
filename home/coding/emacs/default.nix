@@ -40,6 +40,9 @@
         # formatter
         ruff
         nixfmt-tree
+
+        # treesitter自动下载的高亮支持需要编译
+        stdenv.cc
       ]);
   };
 
