@@ -33,7 +33,7 @@ in
       # language = "en";
       command = "${pkgs.fish}/bin/fish";
       custom-shader = "${cursorShader}/ghostty/cursor_tail.glsl";
-      # custom-shader-animation = "always";
+      custom-shader-animation = "always";
       gtk-single-instance = true;
       window-inherit-working-directory = false;
       working-directory = "home";
